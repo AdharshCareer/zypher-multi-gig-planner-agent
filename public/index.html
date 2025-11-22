@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Multi-Gig Planner Agent</title>
+
+    <!-- Simple, clean styling -->
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        padding: 0;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+          sans-serif;
+        background: #f3f4f6;
+        color: #111827;
+      }
+
+      .page {
+        max-width: 900px;
+        margin: 40px auto;
+        padding: 0 16px;
+      }
+
+      .card {
+        background: #ffffff;
+        border-radius: 12px;
+        box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+        padding: 24px 24px 20px;
+        border: 1px solid #e5e7eb;
+      }
+
+      h1 {
+        margin: 0 0 4px;
+        font-size: 28px;
+        letter-spacing: -0.02em;
+      }
+
+      .subtitle {
+        margin: 0 0 20px;
+        color: #6b7280;
+        font-size: 14px;
+      }
+
+      #chat-container {
+        border-radius: 10px;
+        border: 1px solid #e5e7eb;
+        background: #f9fafb;
+        padding: 16px;
+        max-height: 420px;
+        overflow-y: auto;
+        margin-bottom: 16px;
+      }
+
+      .message {
+        margin-bottom: 16px;
+        padding: 10px 12px;
+        border-radius: 8px;
+        line-height: 1.5;
+        font-size: 14px;
+      }
+
+      /* Beautiful Markdown Table Styling */
+      .agent-content table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        margin-top: 16px;
+        margin-bottom: 20px;
+        background: white;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        overflow: hidden;
+        font-size: 14px;
+      }
+
+      .agent-content th,
+      .agent-content td {
+        padding: 10px 12px;
+        text-align: left;
+        border-bottom: 1px solid #e5e7eb;
+      }
+
+      .agent-content th {
+        background: #f3f4f6;
+        font-weight: 600;
+        color: #111827;
+      }
+
+      .agent-content tr:last-child td {
+        border-bottom: none;
+      }
+
+      .agent-content tr:nth-child(even) td {
+        background: #fafafa;
+      }
+
+      .agent-content table + table {
+        margin-top: 32px; /* space between tables */
+      }
+      /* Beautiful Markdown Table Styling */
+      .agent-content table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        margin-top: 16px;
+        margin-bottom: 20px;
+        background: white;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        overflow: hidden;
+        font-size: 14px;
+      }
+
+      .agent-content th,
+      .agent-content td {
+        padding: 10px 12px;
+        text-align: left;
+        border-bottom: 1px solid #e5e7eb;
+      }
+
+      .agent-content th {
+        background: #f3f4f6;
+        font-weight: 600;
+        color: #111827;
+      }
+
+      .agent-content tr:last-child td {
+        border-bottom: none;
+      }
+
+      .agent-content tr:nth-child(even) td {
+        background: #fafafa;
+      }
+
+      /* Add spacing between multiple tables */
+      .agent-content table + table {
+        margin-top: 32px;
+      }
+
+      /* Premium TailwindUI-style table */
+      .agent-content table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        margin-top: 20px;
+        margin-bottom: 28px;
+        background: white;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        border: 1px solid #e5e7eb;
+      }
+
+      .agent-content thead th {
+        background: #f9fafb;
+        font-weight: 600;
+        padding: 12px 14px;
+        font-size: 14px;
+        color: #374151;
+        border-bottom: 1px solid #e5e7eb;
+        position: sticky;
+        top: 0;
+        z-index: 1;
+      }
+
+      .agent-content tbody td {
+        padding: 12px 14px;
+        font-size: 14px;
+        border-bottom: 1px solid #f0f0f0;
+        color: #1f2937;
+      }
+
+      .agent-content tbody tr:nth-child(even) {
+        background: #fafafa;
+      }
+
+      .agent-content tbody tr:hover {
+        background: #f3f4f6;
+        transition: background 0.15s ease-in-out;
+      }
+
+      .agent-content tbody tr:last-child td {
+        border-bottom: none;
+      }
+
+      /* Space between multiple tables */
+      .agent-content table + table {
+        margin-top: 40px;
+      }
+
+      .message.user {
+        background: #e0f2fe;
+        align-self: flex-end;
+      }
+
+      .message.agent {
+        background: #f3f4ff;
+        border-left: 3px solid #4f46e5;
+      }
+
+      .message h2,
+      .message h3 {
+        margin-top: 8px;
+        margin-bottom: 6px;
+        font-size: 15px;
+      }
+
+      .message ul {
+        margin: 4px 0 8px 20px;
+        padding-left: 0;
+      }
+
+      .message li {
+        margin-bottom: 2px;
+      }
+
+      textarea {
+        width: 100%;
+        min-height: 80px;
+        padding: 10px 12px;
+        font-family: inherit;
+        font-size: 14px;
+        border-radius: 8px;
+        border: 1px solid #d1d5db;
+        resize: vertical;
+        outline: none;
+      }
+
+      textarea:focus {
+        border-color: #4f46e5;
+        box-shadow: 0 0 0 1px rgba(79, 70, 229, 0.2);
+      }
+
+      .controls {
+        margin-top: 10px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .hint {
+        font-size: 12px;
+        color: #6b7280;
+      }
+
+      button {
+        padding: 8px 18px;
+        font-size: 14px;
+        border-radius: 999px;
+        border: none;
+        cursor: pointer;
+        background: #4f46e5;
+        color: white;
+        font-weight: 500;
+        white-space: nowrap;
+      }
+
+      button:disabled {
+        opacity: 0.6;
+        cursor: default;
+      }
+
+      .status {
+        margin-top: 6px;
+        font-size: 12px;
+        color: #6b7280;
+        min-height: 16px;
+      }
+
+      /* Make markdown headings nicer inside the agent message */
+      .agent-content h2 {
+        font-size: 16px;
+        margin-top: 10px;
+        margin-bottom: 4px;
+      }
+
+      .agent-content h3 {
+        font-size: 15px;
+        margin-top: 8px;
+        margin-bottom: 3px;
+      }
+
+      .agent-content strong {
+        font-weight: 600;
+      }
+
+      .agent-content em {
+        font-style: italic;
+      }
+
+      @media (max-width: 640px) {
+        .page {
+          margin-top: 20px;
+        }
+        .card {
+          padding: 18px 16px 16px;
+        }
+      }
+    </style>
+
+    <!-- Markdown renderer (for bold/italic/headings/lists) -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  </head>
+  <body>
+    <div class="page">
+      <div class="card">
+        <h1>Multi-Gig Planner Agent</h1>
+        <p class="subtitle">
+          Ask a question about planning your gig work (DoorDash, UberEats,
+          Instacart, Roadie, Shipt, etc.).
+        </p>
+
+        <div id="chat-container">
+          <div class="message agent">
+            <div class="agent-content">
+              <strong>Welcome!</strong>
+              Ask me something like:<br />
+              <em>
+                “I live in (City) and drive a (Car Model). Plan a weekly
+                schedule using DoorDash and UberEats with 6–8 hours per day.”
+              </em>
+            </div>
+          </div>
+        </div>
+
+        <textarea
+          id="input"
+          placeholder="Type your question here..."
+        ></textarea>
+
+        <div class="controls">
+          <div class="hint">
+            Your questions are sent to the local Zypher agent and answered with
+            Anthropic Claude.
+          </div>
+          <button id="send">Ask agent</button>
+        </div>
+
+        <div class="status" id="status"></div>
+      </div>
+    </div>
+
+    <script>
+      const chatContainer = document.getElementById("chat-container");
+      const input = document.getElementById("input");
+      const sendBtn = document.getElementById("send");
+      const statusEl = document.getElementById("status");
+
+      async function sendMessage() {
+        const message = input.value.trim();
+        if (!message) return;
+
+        // Add user message bubble
+        const userDiv = document.createElement("div");
+        userDiv.className = "message user";
+        userDiv.textContent = message;
+        chatContainer.appendChild(userDiv);
+
+        // Scroll to bottom
+        chatContainer.scrollTop = chatContainer.scrollHeight;
+
+        // Reset UI state
+        input.value = "";
+        sendBtn.disabled = true;
+        statusEl.textContent = "Thinking...";
+
+        try {
+          const res = await fetch("/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ message }),
+          });
+
+          const data = await res.json();
+
+          const agentDiv = document.createElement("div");
+          agentDiv.className = "message agent";
+
+          const contentDiv = document.createElement("div");
+          contentDiv.className = "agent-content";
+
+          if (data.error) {
+            contentDiv.textContent = "Error: " + data.error;
+          } else {
+            // Render markdown response as HTML (supports bold, italic, headings, lists, etc.)
+            contentDiv.innerHTML = marked.parse(data.reply || "");
+          }
+
+          agentDiv.appendChild(contentDiv);
+          chatContainer.appendChild(agentDiv);
+          chatContainer.scrollTop = chatContainer.scrollHeight;
+        } catch (err) {
+          const agentDiv = document.createElement("div");
+          agentDiv.className = "message agent";
+          agentDiv.textContent = "Request failed: " + err;
+          chatContainer.appendChild(agentDiv);
+        } finally {
+          sendBtn.disabled = false;
+          statusEl.textContent = "";
+        }
+      }
+
+      sendBtn.addEventListener("click", sendMessage);
+      input.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+          // allow Ctrl+Enter / Cmd+Enter to send
+          sendMessage();
+        }
+      });
+    </script>
+  </body>
+</html>

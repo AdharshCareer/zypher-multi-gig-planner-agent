@@ -1,0 +1,14 @@
+{
+    "tasks": {
+      "demo": "deno run -A main.ts",
+      "cli": "deno run -A main.ts cli",
+      "web": "deno run -A server.ts"
+    },
+    "compilerOptions": {
+      "lib": ["deno.ns", "dom"]
+    },
+    "imports": {
+        "@corespeed/zypher": "jsr:@corespeed/zypher@^0.5.1",
+        "rxjs-for-await": "npm:rxjs-for-await@^1.0.0"
+    }
+  }
